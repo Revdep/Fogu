@@ -46,6 +46,8 @@ pub enum ToastAction {
         file: Option<std::path::PathBuf>,
         dir: std::path::PathBuf,
     },
+    /// The Wayland drag and drop hint: "Don't show again" turns it off in config.toml.
+    DropHint,
 }
 
 /// One toast.
@@ -232,6 +234,9 @@ fn toast_view(note: &Notification, look: Look) -> Element<'_, Message> {
                 buttons = buttons.push(flat("Open", open(file)));
             }
             body = body.push(buttons.push(flat("Show in file manager", open(dir))));
+        }
+        Some(ToastAction::DropHint) => {
+            body = body.push(flat("Don't show again", Message::ToastAccept(id)));
         }
         Some(ToastAction::SaveAsProfile(_)) => {
             body = body.push(flat("Save as profile…", Message::ToastAccept(id)));

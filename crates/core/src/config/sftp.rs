@@ -50,6 +50,9 @@ pub struct SftpCfg {
     /// Linux/BSD under Wayland: start Fogu on `XWayland`, where files can be dropped onto the
     /// panel (winit 0.30 has no Wayland drops). Off: native Wayland, no drops. Read at start-up.
     pub wayland_drag_and_drop: bool,
+    /// Show the "drag and drop needs X11" hint when a panel opens on Wayland ("Don't show
+    /// again" turns it off).
+    pub wayland_drop_hint: bool,
 }
 
 impl Default for SftpCfg {
@@ -71,6 +74,7 @@ impl Default for SftpCfg {
             free_space_reserve_bytes: 1 << 30,
             keep_executable_bit: false,
             wayland_drag_and_drop: false,
+            wayland_drop_hint: true,
         }
     }
 }

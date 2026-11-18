@@ -383,3 +383,22 @@ fn wayland_drag_and_drop_is_off_by_default_and_written_when_turned_on() {
     let (back, _) = load(&t.0);
     assert!(back.sftp.wayland_drag_and_drop);
 }
+
+#[test]
+fn dont_show_again_on_the_drop_hint_is_written_to_the_config() {
+    let t = tmp();
+    let mut app = app_in(&t.0);
+    assert!(app.config.sftp.wayland_drop_hint);
+    let note = crate::notifications::Notification::new(Level::Info, "Drag and drop")
+        .action(crate::notifications::ToastAction::DropHint);
+    let _ = app.notify(note);
+    let id = app.toasts.iter().next().unwrap().id;
+    let _ = app.update(Message::ToastAccept(id));
+    assert!(!app.config.sftp.wayland_drop_hint);
+    assert!(app.toasts.is_empty());
+    assert!(
+        file(&t).contains("wayland_drop_hint = false"),
+        "{}",
+        file(&t)
+    );
+}

@@ -128,6 +128,16 @@ impl App {
                 profile,
             )));
         }
+        if self
+            .toasts
+            .get(id)
+            .is_some_and(|n| n.action == Some(ToastAction::DropHint))
+        {
+            self.dismiss_toast(id);
+            let mut new = fogu_core::config::Config::clone(&self.config);
+            new.sftp.wayland_drop_hint = false;
+            return self.save_settings(new);
+        }
         let pending = self
             .pending_clipboard
             .iter()

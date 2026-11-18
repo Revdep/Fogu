@@ -100,7 +100,10 @@ impl App {
     pub(super) fn wayland_drop_hint(&mut self) -> Task<Message> {
         #[cfg(unix)]
         {
-            if !fogu_core::platform::on_wayland() || self.desktop.hinted {
+            if !fogu_core::platform::on_wayland()
+                || self.desktop.hinted
+                || !self.config.sftp.wayland_drop_hint
+            {
                 return Task::none();
             }
             self.desktop.hinted = true;
@@ -112,7 +115,9 @@ impl App {
                 "Dropping files onto the panel needs X11 for now: turn on Settings \u{2192} SFTP \u{2192} \
                  Enable drag & drop on Wayland, or use Upload\u{2026}"
             };
-            let note = Notification::new(Level::Info, "Drag and drop").detail(detail);
+            let note = Notification::new(Level::Info, "Drag and drop")
+                .detail(detail)
+                .action(crate::notifications::ToastAction::DropHint);
             self.notify(note)
         }
         #[cfg(windows)]
