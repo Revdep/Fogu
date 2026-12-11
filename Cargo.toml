@@ -89,7 +89,7 @@ image = { version = "0.25.10", default-features = false, features = ["png", "jpe
 
 
 # why: the updater's Ed25519 archive signatures (the format the `zipsign` CLI writes in release CI)
-zipsign-api = { version = "0.2.2", default-features = false }
+zipsign-api = { version = "0.3.0", default-features = false }
 # why: release tags and the release's "upgrade from" ranges
 semver = { version = "1.0.28", features = ["serde"] }
 # why: updater archives (.tar.gz on Linux, .zip on macOS/Windows); flate2 already comes with russh
