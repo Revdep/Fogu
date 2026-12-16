@@ -189,9 +189,8 @@ impl Auth<'_> {
         Ok(call(self.ready, fut).await?.into())
     }
 
-    /// RSA keys are signed by an OpenSSH agent only (the `rsa` crate is not built in:
-    /// RUSTSEC-2023-0071, non-constant-time private-key operations, no fixed release). Without
-    /// any agent the key is skipped visibly.
+    /// RSA keys are signed by an OpenSSH agent only: the `rsa` crate is built in to verify RSA
+    /// host keys, never to handle private keys. Without any agent the key is skipped visibly.
     async fn refuse_rsa(&mut self, path: &Path) -> Result<Outcome, Stop> {
         tracing::warn!(path = %path.display(), "RSA key skipped: no SSH agent");
         self.ui

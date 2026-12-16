@@ -11,7 +11,7 @@ use std::task::{Context, Poll};
 
 use russh_sftp::client::RawSftpSession;
 use russh_sftp::client::error::Error as SftpError;
-use russh_sftp::protocol::StatusCode;
+use russh_sftp::protocol::{SftpHandle, StatusCode};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::task::JoinHandle;
 
@@ -25,7 +25,7 @@ type ReadReply = Result<russh_sftp::protocol::Data, SftpError>;
 /// Keeps up to [`MAX_IN_FLIGHT`] read requests outstanding. Memory: at most that many chunks.
 pub(crate) struct Reader {
     raw: Arc<RawSftpSession>,
-    handle: String,
+    handle: SftpHandle,
     chunk: u32,
     next_offset: u64,
     in_flight: VecDeque<(u64, JoinHandle<ReadReply>)>,
@@ -33,10 +33,15 @@ pub(crate) struct Reader {
 }
 
 impl Reader {
-    pub(super) fn new(raw: Arc<RawSftpSession>, handle: &str, chunk: u32, offset: u64) -> Self {
+    pub(super) fn new(
+        raw: Arc<RawSftpSession>,
+        handle: &SftpHandle,
+        chunk: u32,
+        offset: u64,
+    ) -> Self {
         Self {
             raw,
-            handle: handle.to_owned(),
+            handle: handle.clone(),
             chunk: chunk.max(1),
             next_offset: offset,
             in_flight: VecDeque::new(),
@@ -111,16 +116,16 @@ type WriteReply = Result<russh_sftp::protocol::Status, SftpError>;
 /// Keeps up to [`MAX_IN_FLIGHT`] write requests outstanding.
 pub(crate) struct Writer {
     raw: Arc<RawSftpSession>,
-    handle: String,
+    handle: SftpHandle,
     offset: u64,
     in_flight: VecDeque<JoinHandle<WriteReply>>,
 }
 
 impl Writer {
-    pub(super) fn new(raw: Arc<RawSftpSession>, handle: &str, offset: u64) -> Self {
+    pub(super) fn new(raw: Arc<RawSftpSession>, handle: &SftpHandle, offset: u64) -> Self {
         Self {
             raw,
-            handle: handle.to_owned(),
+            handle: handle.clone(),
             offset,
             in_flight: VecDeque::new(),
         }
