@@ -253,10 +253,11 @@ impl App {
             return Task::none();
         };
         let result = match message {
-            PanelMsg::Upload if !super::desktop::picker_available() => {
+            PanelMsg::Upload | PanelMsg::UploadFolder if !super::desktop::picker_available() => {
                 return self.notify(super::desktop::no_picker_note());
             }
-            PanelMsg::Upload => return pick_upload(tab, panel.path.clone()),
+            PanelMsg::Upload => return pick_upload(tab, panel.path.clone(), false),
+            PanelMsg::UploadFolder => return pick_upload(tab, panel.path.clone(), true),
             PanelMsg::Download => return self.pick_download(tab),
             PanelMsg::UploadPicked { remote_dir, local } => match local {
                 Some(local) if !local.is_empty() => {
@@ -428,13 +429,21 @@ fn sweep(tab: TabId) -> Message {
     panel_msg(tab, PanelMsg::Sweep)
 }
 
-/// `Upload…`: a multi-file picker; the answer targets the directory shown now.
-fn pick_upload(tab: TabId, remote_dir: Option<String>) -> Task<Message> {
+/// `Upload…` / `Upload folder…`: a multi-file or multi-folder picker; the answer targets the
+/// directory shown now.
+fn pick_upload(tab: TabId, remote_dir: Option<String>, folders: bool) -> Task<Message> {
     let Some(remote_dir) = remote_dir else {
         return Task::none();
     };
-    let dialog = rfd::AsyncFileDialog::new().set_title("Upload files");
-    Task::perform(dialog.pick_files(), move |files| {
+    let dialog = rfd::AsyncFileDialog::new();
+    let picked = async move {
+        if folders {
+            dialog.set_title("Upload folders").pick_folders().await
+        } else {
+            dialog.set_title("Upload files").pick_files().await
+        }
+    };
+    Task::perform(picked, move |files| {
         let local: Option<Vec<PathBuf>> =
             files.map(|f| f.iter().map(|h| h.path().to_path_buf()).collect());
         panel_msg(tab, PanelMsg::UploadPicked { remote_dir, local })

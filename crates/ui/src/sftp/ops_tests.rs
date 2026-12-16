@@ -268,6 +268,7 @@ fn right_press_opens_the_entry_or_the_area_menu() {
         .map(|i| i.label.clone())
         .collect();
     assert_eq!(labels[0], "Upload\u{2026}");
+    assert_eq!(labels[1], "Upload folder\u{2026}");
     assert!(labels.iter().any(|l| l == "New folder\u{2026}"));
 }
 

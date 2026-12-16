@@ -222,13 +222,17 @@ fn entry_menu(
     ]
 }
 
-/// Upload…, New folder…, Refresh, Show/Hide hidden files.
+/// Upload…, Upload folder…, New folder…, Refresh, Show/Hide hidden files.
 fn area_menu(tab: TabId, panel: &SftpPanelState) -> Vec<MenuItem> {
     let m = |message| Some(msg(tab, message));
     let has_dir = panel.path.is_some();
     let hidden = panel.listing.show_hidden;
     vec![
         item("Upload\u{2026}", m(PanelMsg::Upload).filter(|_| has_dir)),
+        item(
+            "Upload folder\u{2026}",
+            m(PanelMsg::UploadFolder).filter(|_| has_dir),
+        ),
         item(
             "New folder\u{2026}",
             m(PanelMsg::NewFolder).filter(|_| has_dir),

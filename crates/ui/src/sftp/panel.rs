@@ -245,6 +245,13 @@ pub fn view<'a>(
             has_path.then(|| msg(tab, PanelMsg::Upload))
         ),
         labeled_button(
+            Icon::Folder,
+            "Upload folder",
+            Btn::Secondary,
+            look,
+            has_path.then(|| msg(tab, PanelMsg::UploadFolder))
+        ),
+        labeled_button(
             Icon::Download,
             "Download",
             Btn::Secondary,

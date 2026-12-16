@@ -94,6 +94,8 @@ pub enum PanelMsg {
     Scrolled(f32, f32),
     /// `Upload…`: pick local files.
     Upload,
+    /// `Upload folder…`: pick local folders (uploaded recursively).
+    UploadFolder,
     /// The picker answered: upload into `remote_dir` (`None` = cancelled).
     UploadPicked {
         remote_dir: String,
