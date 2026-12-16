@@ -144,7 +144,8 @@ const TABLE: &[Row] = &[
     row("pageup", PageUp, None, N, NORMAL, true, Some(b"\x1b[5~")),
     row("pagedown", PageDown, None, N, NORMAL, true, Some(b"\x1b[6~")),
     row("shift pageup", PageUp, None, S, NORMAL, true, Some(b"\x1b[5;2~")),
-    row("ctrl delete", Delete, None, C, NORMAL, true, Some(b"\x1b[3;5~")),
+    row("ctrl delete", Delete, None, C, NORMAL, true, Some(b"\x1bd")),
+    row("ctrl delete app", Delete, None, C, CKM, true, Some(b"\x1b[3;5~")),
     // Function keys.
     row("f1", F(1), None, N, NORMAL, true, Some(b"\x1bOP")),
     row("f2", F(2), None, N, CKM, true, Some(b"\x1bOQ")),
