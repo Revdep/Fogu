@@ -42,9 +42,9 @@ alacritty_terminal = "0.26.0"
 # why: snapshot tests (dev only)
 insta = "1.49.0"
 # why: config and profile (de)serialisation
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 # why: the tab-recovery history file
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 # why: the config format; `preserve_order` keeps the documented key order on write
 toml = { version = "1.1.8", features = ["preserve_order"] }
 # why: edits config.toml in place, keeping the user's comments and order
