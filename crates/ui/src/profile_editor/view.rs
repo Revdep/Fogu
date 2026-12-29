@@ -6,13 +6,14 @@ use std::fmt::Display;
 
 use fogu_core::config::ConfigIssue;
 use fogu_core::config::ssh_opts::NOT_SUPPORTED_YET;
-use fogu_core::{Background, Config, LocalOpts, ProfileKind};
+use fogu_core::{Background, Config, LocalOpts, ProfileKind, RgbColor};
 use iced::widget::{Column, button, column, container, row, scrollable, space, text};
 use iced::{Alignment, Element, Font, Length};
 
 use super::fields::{AlgKind, BG_FIT, BG_KIND, FieldId, OSC52, SESSION_END};
 use super::handlers::EditorMsg;
 use super::{ProfileEditor, Source};
+use crate::context_menu::PRESET_COLORS;
 use crate::forms::{self, ERROR, Field, FieldValue, WARN};
 use crate::icons::Icon;
 use crate::message::Message;
@@ -42,17 +43,23 @@ pub(crate) fn section_id(i: usize) -> iced::widget::Id {
 }
 
 /// The page of editor tab `tab`; `diff` adds the config.toml column (the sidebar is closed).
+/// `bg_presets`: the background swatches, the tab menu's tints of the scheme background.
 pub fn page<'a>(
     tab: TabId,
     ed: &'a ProfileEditor,
     config: &Config,
     diff: bool,
+    bg_presets: &[(&'static str, RgbColor)],
     look: Look,
 ) -> Element<'a, Message> {
     let changes = ed.changes();
     let mut sections: Vec<Section<'a>> = vec![
         ("General", Icon::IdCard, general(ed, look)),
-        ("Appearance", Icon::Palette, appearance(ed, config, look)),
+        (
+            "Appearance",
+            Icon::Palette,
+            appearance(ed, config, bg_presets, look),
+        ),
         ("Session", Icon::History, session(ed, look)),
     ];
     match &ed.draft.kind {
@@ -463,7 +470,12 @@ fn icon_row<'a>(ed: &ProfileEditor, look: Look) -> Row<'a> {
     forms::labeled_hint(look, "Icon", "One symbol or emoji", picks.into())
 }
 
-fn appearance<'a>(ed: &'a ProfileEditor, config: &Config, look: Look) -> Row<'a> {
+fn appearance<'a>(
+    ed: &'a ProfileEditor,
+    config: &Config,
+    bg_presets: &[(&'static str, RgbColor)],
+    look: Look,
+) -> Row<'a> {
     let p = &ed.draft;
     let color_hex = shown(ed, FieldId::Color, p.color);
     let mut rows = vec![with_notes(
@@ -474,12 +486,13 @@ fn appearance<'a>(ed: &'a ProfileEditor, config: &Config, look: Look) -> Row<'a>
             look,
             FieldId::Color,
             ("Tab colour", "Marks the tab, its panes and this card"),
+            &PRESET_COLORS.map(|(name, hex)| (name, RgbColor::from_hex(hex))),
             p.color,
             &color_hex,
             ed.expanded.contains(&FieldId::Color),
         ),
     )];
-    rows.extend(background(ed, look));
+    rows.extend(background(ed, bg_presets, look));
     let ssh = matches!(p.kind, ProfileKind::Ssh(_));
     let scrollback_enabled = !ssh || config.recovery.restore_ssh_scrollback;
     let restores_scrollback = scrollback_enabled
@@ -535,7 +548,11 @@ fn session(ed: &ProfileEditor, look: Look) -> Row<'_> {
 }
 
 /// The profile background: none, a colour, or an image with fit and opacity.
-fn background(ed: &ProfileEditor, look: Look) -> Vec<Row<'_>> {
+fn background<'a>(
+    ed: &'a ProfileEditor,
+    presets: &[(&'static str, RgbColor)],
+    look: Look,
+) -> Vec<Row<'a>> {
     let bg = &ed.draft.background;
     let kind = match bg {
         None => 0,
@@ -560,6 +577,7 @@ fn background(ed: &ProfileEditor, look: Look) -> Vec<Row<'_>> {
                 look,
                 FieldId::BgColor,
                 ("Background colour", "Under the terminal text"),
+                presets,
                 Some(*c),
                 &hex,
                 ed.expanded.contains(&FieldId::BgColor),

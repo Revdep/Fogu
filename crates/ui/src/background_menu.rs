@@ -347,7 +347,7 @@ fn pick_image(app: &mut App) -> Task<Message> {
 
 /// The tab colour presets mixed 1/[`PRESET_TINT_DIV`] into the scheme background: dark tints on a
 /// dark scheme, light ones on a light scheme, so the scheme's text stays readable.
-fn tinted_presets(colors: &Colors) -> Vec<(&'static str, RgbColor)> {
+pub(crate) fn tinted_presets(colors: &Colors) -> Vec<(&'static str, RgbColor)> {
     let bg = colors.background();
     let mix = |base: u8, tint: u8| {
         let v = i32::from(base) + (i32::from(tint) - i32::from(base)) / PRESET_TINT_DIV;

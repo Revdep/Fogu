@@ -385,7 +385,8 @@ impl ProfileEditor {
     fn apply_background(&mut self, id: FieldId, value: &FieldValue) {
         let bg = &mut self.draft.background;
         match (id, value) {
-            (FieldId::BgKind, FieldValue::Choice(0)) => *bg = None,
+            (FieldId::BgKind, FieldValue::Choice(0))
+            | (FieldId::BgColor, FieldValue::Color(None)) => *bg = None,
             (FieldId::BgKind, FieldValue::Choice(1))
                 if !matches!(bg, Some(Background::Color(_))) =>
             {

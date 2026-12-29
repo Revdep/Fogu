@@ -15,7 +15,7 @@ use iced::widget::{
 use iced::{Alignment, Color, Element, Length};
 
 use crate::color_picker::{color_picker, preview};
-use crate::context_menu::{PRESET_COLORS, to_iced};
+use crate::context_menu::to_iced;
 use crate::sftp::panel::Look;
 use crate::style::{self, Btn};
 use crate::tokens::{self as t, alpha};
@@ -514,19 +514,18 @@ pub fn slider<'a, Id: Copy + 'a>(
 
 /// A colour card: the current colour, the preset swatches, "None", "+" (the full picker,
 /// shown when `expanded`) and a `#rrggbb` field (`hex`).
-#[expect(clippy::too_many_lines, reason = "one widget tree, left to right")]
 pub fn color<'a, Id: Copy + 'a>(
     look: Look,
     id: Id,
     (label, hint): (&str, &str),
+    presets: &[(&'static str, RgbColor)],
     value: Option<RgbColor>,
     hex: &str,
     expanded: bool,
 ) -> Element<'a, Field<Id>> {
     let mut swatches = Row::new().spacing(6).align_y(Alignment::Center);
     let gap = crate::palette::mix(look.bg, look.surface, 0.5);
-    for (name, rgb) in PRESET_COLORS {
-        let rgb = RgbColor::from_hex(rgb);
+    for &(name, rgb) in presets {
         let fill = to_iced(rgb);
         let chosen = value == Some(rgb);
         // Chosen: a 2 px gap in the card colour, then a ring in the swatch colour.

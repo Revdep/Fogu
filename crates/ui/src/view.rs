@@ -171,6 +171,7 @@ impl App {
                 &self.config,
                 // The config.toml column needs the sidebar's room and a wide window.
                 !self.profiles.open && self.window_size.width >= 1200.0,
+                &crate::background_menu::tinted_presets(&self.colors),
                 look,
             ));
         }
