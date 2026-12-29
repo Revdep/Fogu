@@ -62,8 +62,7 @@ impl Supported {
     }
 }
 
-/// Host key types: russh's list plus its defaults (RSA-SHA2 is verified without the `rsa`
-/// feature), once each.
+/// Host key types: russh's list plus its defaults, once each.
 fn host_key_types() -> impl Iterator<Item = Algorithm> {
     let mut out: Vec<Algorithm> = Vec::new();
     for alg in ALL_KEY_TYPES.iter().chain(Preferred::DEFAULT.key.iter()) {
@@ -83,14 +82,28 @@ pub(crate) struct Mapped {
     pub(crate) weak: Vec<String>,
 }
 
+/// russh's defaults minus `ssh-rsa` (SHA-1 signatures, off by default since OpenSSH 8.8): a
+/// profile can still list it, reported as weaker.
+fn defaults() -> Preferred {
+    let mut d = Preferred::DEFAULT;
+    d.key = Cow::Owned(
+        d.key
+            .iter()
+            .filter(|a| **a != Algorithm::Rsa { hash: None })
+            .cloned()
+            .collect(),
+    );
+    d
+}
+
 /// Maps `alg` onto russh's [`Preferred`] (see the module docs).
 pub(crate) fn preferred(alg: &Algorithms) -> Mapped {
     let mut out = Mapped {
-        preferred: Preferred::default(),
+        preferred: defaults(),
         unknown: Vec::new(),
         weak: Vec::new(),
     };
-    let d = Preferred::DEFAULT;
+    let d = defaults();
     if let Some(mut kex) = pick(&alg.kex, &d.kex, &mut out, |n| kex::Name::try_from(n).ok()) {
         kex.extend(d.kex.iter().filter(|n| is_kex_marker(n.as_ref())).copied());
         out.preferred.kex = Cow::Owned(kex);
@@ -171,8 +184,17 @@ mod tests {
         let d = Preferred::DEFAULT;
         assert_eq!(names(&m.preferred.kex), names(&d.kex));
         assert_eq!(names(&m.preferred.cipher), names(&d.cipher));
-        assert_eq!(m.preferred.key, d.key);
         assert!(m.unknown.is_empty() && m.weak.is_empty());
+        // The post-quantum hybrids lead the key exchange; ML-DSA host keys are accepted.
+        assert_eq!(
+            names(&m.preferred.kex).get(..2).unwrap_or_default(),
+            ["mlkem768x25519-sha256", "sntrup761x25519-sha512"]
+        );
+        let keys: Vec<String> = m.preferred.key.iter().map(ToString::to_string).collect();
+        assert!(keys.iter().any(|k| k.starts_with("ssh-mldsa")), "{keys:?}");
+        // SHA-1 `ssh-rsa` is not offered unless a profile lists it.
+        assert!(!keys.iter().any(|k| k == "ssh-rsa"), "{keys:?}");
+        assert!(keys.iter().any(|k| k == "rsa-sha2-512"), "{keys:?}");
     }
 
     #[test]
@@ -181,7 +203,7 @@ mod tests {
             kex: strings(&["curve25519-sha256", "diffie-hellman-group1-sha1", "bogus"]),
             cipher: strings(&["aes256-gcm@openssh.com", "none", "aes256-gcm@openssh.com"]),
             hmac: strings(&["hmac-sha1", "hmac-sha2-256"]),
-            server_host_key: strings(&["ssh-ed25519", "ssh-dss"]),
+            server_host_key: strings(&["ssh-ed25519", "ssh-rsa", "ssh-dss"]),
             compression: strings(&["zlib@openssh.com", "none"]),
         };
         let m = preferred(&alg);
@@ -201,16 +223,17 @@ mod tests {
                 .iter()
                 .map(ToString::to_string)
                 .collect::<Vec<_>>(),
-            ["ssh-ed25519", "ssh-dss"]
+            ["ssh-ed25519", "ssh-rsa"]
         );
         assert_eq!(
             names(&m.preferred.compression),
             ["zlib@openssh.com", "none"]
         );
-        assert_eq!(m.unknown, ["bogus", "none"]);
+        // DSA is not built in at all.
+        assert_eq!(m.unknown, ["bogus", "none", "ssh-dss"]);
         assert_eq!(
             m.weak,
-            ["diffie-hellman-group1-sha1", "hmac-sha1", "ssh-dss"]
+            ["diffie-hellman-group1-sha1", "hmac-sha1", "ssh-rsa"]
         );
     }
 

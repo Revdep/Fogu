@@ -139,6 +139,11 @@ impl App {
         if settings.reduce(&mut new, id, value).is_err() || new == *self.config {
             return Task::none();
         }
+        self.save_settings(new)
+    }
+
+    /// Writes `new`'s settings sections to config.toml, then applies them.
+    pub(crate) fn save_settings(&mut self, new: Config) -> Task<Message> {
         let dir = config::config_dir(self.config_dir.as_deref());
         if let Err(why) = config::edit_settings(&dir, &self.config, &new) {
             let note =

@@ -648,6 +648,11 @@ fn sftp<'a>(s: &'a Settings, cx: &Ctx<'a>) -> Form<'a> {
              window blur is off and input methods (IBus, fcitx5) need XMODIFIERS. Restart required.",
             WARN,
         ));
+        panel.push(toggle(
+            FieldId::WaylandDropHint,
+            "Show the drag & drop hint on Wayland",
+            f.wayland_drop_hint,
+        ));
     }
     column![
         text("SFTP panels opened from now on use these values.")

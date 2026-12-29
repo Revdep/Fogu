@@ -11,7 +11,7 @@ members = [
 [workspace.package]
 edition = "2024"
 license = "MIT"
-version = "0.1.8"
+version = "0.1.9"
 
 [workspace.dependencies]
 # why: the GUI toolkit, pinned exactly (it breaks between minors). `advanced` for the terminal
@@ -42,9 +42,9 @@ alacritty_terminal = "0.26.0"
 # why: snapshot tests (dev only)
 insta = "1.49.0"
 # why: config and profile (de)serialisation
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 # why: the tab-recovery history file
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 # why: the config format; `preserve_order` keeps the documented key order on write
 toml = { version = "1.1.8", features = ["preserve_order"] }
 # why: edits config.toml in place, keeping the user's comments and order
@@ -54,13 +54,31 @@ xdg = "3.0.0"
 # why: platform config/state/home/download directories (XDG on Linux, known folders on Windows)
 dirs = "7.0.0"
 
-# why: the SSH client; `ring` instead of `aws-lc-rs` (banned in deny.toml), no `rsa`
-# (RUSTSEC-2023-0071 has no fix: RSA private keys are refused in `ssh/auth.rs`).
-russh = { version = "0.65.0", default-features = false, features = ["ring", "flate2"] }
+# why: the SSH client; `ring` instead of `aws-lc-rs` (banned in deny.toml). PQ hybrid kex first
+# (ML-KEM for OpenSSH >= 9.9, sntrup761 for 9.0-9.8). `key-rsa` only verifies RSA host keys:
+# RSA private keys are still refused in `ssh/auth.rs` (they go through the agent).
+# CBC/SHA-1/DH are never offered by default, only when a profile lists them (with a warning).
+russh = { version = "0.66.2", default-features = false, features = [
+    "ring",
+    "flate2",
+    "kex-mlkem",
+    "kex-mlkem-nistp",
+    "kex-sntrup",
+    "kex-ecdh",
+    "kex-dh",
+    "cipher-aes-gcm",
+    "cipher-aes-ctr",
+    "cipher-aes-cbc",
+    "hash-sha1",
+    "key-ecdsa",
+    "key-mldsa",
+    "key-rsa",
+    "key-encryption",
+] }
 # why: HMAC-SHA1 for hashed known_hosts entries; already russh's crypto backend
 ring = "0.17.14"
 # why: SFTP on a channel of the existing SSH connection
-russh-sftp = "3.0.1"
+russh-sftp = "4.0.0"
 # why: `CancellationToken` for transfer cancel; already in the tree
 tokio-util = { version = "0.7.20", default-features = false }
 # why: secrets only in `SecretString` (zeroed on drop, redacted `Debug`)
@@ -89,7 +107,7 @@ image = { version = "0.25.10", default-features = false, features = ["png", "jpe
 
 
 # why: the updater's Ed25519 archive signatures (the format the `zipsign` CLI writes in release CI)
-zipsign-api = { version = "0.2.2", default-features = false }
+zipsign-api = { version = "0.3.0", default-features = false }
 # why: release tags and the release's "upgrade from" ranges
 semver = { version = "1.0.28", features = ["serde"] }
 # why: updater archives (.tar.gz on Linux, .zip on macOS/Windows); flate2 already comes with russh

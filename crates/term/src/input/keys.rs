@@ -153,6 +153,13 @@ fn encode_legacy(k: &KeyInput, mode: TermMode, alt_is_meta: bool) -> Option<Vec<
             }
         }
         KeyCode::Insert => csi_tilde(2, m),
+        // ESC d (Meta-d, "delete the word after the cursor" in readline, zsh and fish), the
+        // twin of ^W above. Not in DECCKM: full-screen apps (vim) read xterm's `CSI 3;5~` there.
+        KeyCode::Delete
+            if m.ctrl && !m.alt && !m.shift && !m.logo && !mode.contains(TermMode::APP_CURSOR) =>
+        {
+            vec![ESC, b'd']
+        }
         KeyCode::Delete => csi_tilde(3, m),
         KeyCode::PageUp => csi_tilde(5, m),
         KeyCode::PageDown => csi_tilde(6, m),

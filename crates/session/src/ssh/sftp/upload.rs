@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use russh_sftp::protocol::FileAttributes;
+use russh_sftp::protocol::{FileAttributes, SftpHandle};
 use tokio::io::{AsyncReadExt as _, AsyncSeekExt as _};
 use tokio_util::sync::CancellationToken;
 
@@ -375,7 +375,7 @@ async fn copy(
     ctx: &Ctx,
     job: &Job,
     input: &mut tokio::fs::File,
-    handle: &str,
+    handle: &SftpHandle,
     offset: u64,
 ) -> Result<Option<u64>, String> {
     if offset > 0 {

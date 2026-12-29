@@ -13,7 +13,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use russh_sftp::protocol::{
-    Attrs, Data, File, FileAttributes, Handle, Name, OpenFlags, Status, StatusCode,
+    Attrs, Data, File, FileAttributes, Handle, Name, OpenFlags, SftpHandle, Status, StatusCode,
 };
 
 use super::disk_guard::{FreeSpace, Space};
@@ -141,6 +141,11 @@ fn ok(id: u32) -> Status {
     }
 }
 
+/// The path a handle stands for: this server hands out the path itself as the handle.
+fn path_of(handle: &SftpHandle) -> String {
+    String::from_utf8_lossy(handle.as_bytes()).into_owned()
+}
+
 fn one_name(id: u32, name: &str) -> Name {
     Name {
         id,
@@ -196,18 +201,22 @@ impl russh_sftp::server::Handler for Hostile {
         self.attrs(&filename)?;
         Ok(Handle {
             id,
-            handle: filename,
+            handle: filename.into(),
         })
     }
 
     async fn opendir(&mut self, id: u32, path: String) -> Result<Handle, Self::Error> {
         self.attrs(&path)?;
         self.listed.insert(path.clone(), 0);
-        Ok(Handle { id, handle: path })
+        Ok(Handle {
+            id,
+            handle: path.into(),
+        })
     }
 
     /// One page per reply; an endless directory invents a new entry every time.
-    async fn readdir(&mut self, id: u32, handle: String) -> Result<Name, Self::Error> {
+    async fn readdir(&mut self, id: u32, handle: SftpHandle) -> Result<Name, Self::Error> {
+        let handle = path_of(&handle);
         let at = *self.listed.get(&handle).unwrap_or(&0);
         if self.endless_dirs.contains(&handle) {
             self.listed.insert(handle, at + 1);
@@ -234,10 +243,11 @@ impl russh_sftp::server::Handler for Hostile {
     async fn read(
         &mut self,
         id: u32,
-        handle: String,
+        handle: SftpHandle,
         offset: u64,
         len: u32,
     ) -> Result<Data, Self::Error> {
+        let handle = path_of(&handle);
         let Some(Node::File { actual, .. }) = self.nodes.get(&handle) else {
             return Err(StatusCode::Failure);
         };
@@ -265,7 +275,7 @@ impl russh_sftp::server::Handler for Hostile {
         Ok(ok(id))
     }
 
-    async fn close(&mut self, id: u32, _handle: String) -> Result<Status, Self::Error> {
+    async fn close(&mut self, id: u32, _handle: SftpHandle) -> Result<Status, Self::Error> {
         Ok(ok(id))
     }
 }

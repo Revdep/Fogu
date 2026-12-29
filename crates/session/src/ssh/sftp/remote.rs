@@ -15,7 +15,7 @@ use russh::client;
 use russh_sftp::client::RawSftpSession;
 use russh_sftp::client::error::Error as SftpError;
 use russh_sftp::client::rawsession::Limits;
-use russh_sftp::protocol::{FileAttributes, OpenFlags, StatusCode};
+use russh_sftp::protocol::{FileAttributes, OpenFlags, SftpHandle, StatusCode};
 
 use super::remote_io::{Reader, Tracked, Writer};
 use crate::sanitize_remote;
@@ -260,7 +260,7 @@ impl Remote {
         let mut bytes = 0_usize;
         let mut truncated = false;
         let result = loop {
-            match self.raw.readdir(handle.as_str()).await {
+            match self.raw.readdir(&handle).await {
                 Ok(name) if name.files.is_empty() => break Ok(()),
                 Ok(name) => {
                     let names = name.files.into_iter().filter(|f| usable_name(&f.filename));
@@ -285,7 +285,7 @@ impl Remote {
     }
 
     /// Opens `path` for reading; returns the handle.
-    pub(crate) async fn open_read(&self, path: &str) -> RemoteResult<String> {
+    pub(crate) async fn open_read(&self, path: &str) -> RemoteResult<SftpHandle> {
         let handle = self
             .raw
             .open(path, OpenFlags::READ, FileAttributes::empty())
@@ -300,7 +300,7 @@ impl Remote {
         path: &str,
         mode: u32,
         truncate: bool,
-    ) -> RemoteResult<String> {
+    ) -> RemoteResult<SftpHandle> {
         let mut flags = OpenFlags::WRITE | OpenFlags::CREATE;
         flags |= if truncate {
             OpenFlags::TRUNCATE
@@ -315,7 +315,7 @@ impl Remote {
     }
 
     /// Opens the existing file `path` for writing without creating or truncating it (resume).
-    pub(crate) async fn open_append(&self, path: &str) -> RemoteResult<String> {
+    pub(crate) async fn open_append(&self, path: &str) -> RemoteResult<SftpHandle> {
         let handle = self
             .raw
             .open(path, OpenFlags::WRITE, FileAttributes::empty())
@@ -325,18 +325,18 @@ impl Remote {
 
     /// Closes a file handle, reporting the server's verdict (a failed close can mean lost
     /// writes).
-    pub(crate) async fn close_handle(&self, handle: String) -> RemoteResult<()> {
+    pub(crate) async fn close_handle(&self, handle: SftpHandle) -> RemoteResult<()> {
         self.raw.close(handle).await?;
         Ok(())
     }
 
     /// Pipelined reader of `handle` from `offset`.
-    pub(crate) fn reader(&self, handle: &str, offset: u64) -> Reader {
+    pub(crate) fn reader(&self, handle: &SftpHandle, offset: u64) -> Reader {
         Reader::new(Arc::clone(&self.raw), handle, self.read_chunk, offset)
     }
 
     /// Pipelined writer of `handle` from `offset`.
-    pub(crate) fn writer(&self, handle: &str, offset: u64) -> Writer {
+    pub(crate) fn writer(&self, handle: &SftpHandle, offset: u64) -> Writer {
         Writer::new(Arc::clone(&self.raw), handle, offset)
     }
 }

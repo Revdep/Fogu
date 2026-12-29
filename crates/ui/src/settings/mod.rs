@@ -116,6 +116,7 @@ pub enum FieldId {
     FreeSpace,
     KeepExecutable,
     WaylandDragDrop,
+    WaylandDropHint,
     ReadSshConfig,
     RecoveryEnabled,
     RecoveryScrollback,
@@ -292,6 +293,7 @@ impl Settings {
             }
             F::KeepExecutable => s.keep_executable_bit = on(v)?,
             F::WaylandDragDrop => s.wayland_drag_and_drop = on(v)?,
+            F::WaylandDropHint => s.wayland_drop_hint = on(v)?,
             F::ReadSshConfig => cfg.ssh.read_ssh_config = on(v)?,
             F::RecoveryEnabled => cfg.recovery.enabled = on(v)?,
             F::RecoveryScrollback => cfg.recovery.restore_scrollback = on(v)?,
