@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.1.9 (2026-12-29)
+
+<!-- fogu-update: {"schema":1,"from":">=0.1.6, <0.2.0"} -->
+
+### Added
+- SSH: post-quantum key exchange by default, when the server has it (OpenSSH 9.0 or newer); ML-DSA
+  host keys are accepted.
+- SFTP: "Upload folder…" in the panel and in the menu of its empty area.
+- SFTP: when the remote shell doesn't report its folder, "How to enable" next to *Follow shell*
+  explains why and copies a snippet for bash or zsh.
+- SFTP: "Don't show again" on the Wayland drag and drop hint; Settings → SFTP brings it back.
+
+### Changed
+- Ctrl+Delete deletes the word after the cursor. Full-screen programs such as vim still get the
+  usual key code.
+- Paste with an image on the clipboard sends Ctrl+V, so Claude Code and Codex can read the image.
+- Profile editor: the background colours are the soft tints of the tab menu, readable on your
+  colour scheme; "None" removes the background.
+- SSH: `ssh-rsa` (SHA-1) host keys are no longer accepted by default, as in OpenSSH 8.8; a very old
+  server needs it listed in its profile. DSA (`ssh-dss`) host keys are no longer supported.
+
+### Security
+- Updated russh to 0.66.2 (RUSTSEC-2026-0495), zbus to 5.19.1 (RUSTSEC-2026-0724), serde_json to
+  1.0.157 (RUSTSEC-2026-0649, -0650, -0659), p521 to 0.14.1 (RUSTSEC-2026-0662), rustix to 1.1.6
+  (RUSTSEC-2026-0486) and pageant to 0.2.5 (GHSA-662x-8wvj-2276).
+- The updater checks signatures with ed25519-dalek 3, which drops the last copy of
+  curve25519-dalek 4 (RUSTSEC-2026-0620).
+
 ## 0.1.8 (2026-10-30)
 
 <!-- fogu-update: {"schema":1,"from":">=0.1.6, <0.2.0"} -->

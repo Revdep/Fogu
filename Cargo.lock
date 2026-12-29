@@ -1335,7 +1335,7 @@ dependencies = [
 
 [[package]]
 name = "fogu"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "flate2",
  "fogu-core",
@@ -1352,7 +1352,7 @@ dependencies = [
 
 [[package]]
 name = "fogu-core"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "dirs",
  "insta",
@@ -1367,7 +1367,7 @@ dependencies = [
 
 [[package]]
 name = "fogu-session"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "bytes",
  "fogu-core",
@@ -1393,7 +1393,7 @@ dependencies = [
 
 [[package]]
 name = "fogu-term"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "alacritty_terminal",
  "fogu-core",
@@ -1406,7 +1406,7 @@ dependencies = [
 
 [[package]]
 name = "fogu-ui"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "dirs",
  "flate2",
