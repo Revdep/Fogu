@@ -22,9 +22,10 @@
   server needs it listed in its profile. DSA (`ssh-dss`) host keys are no longer supported.
 
 ### Security
-- Updated russh to 0.66.2 (RUSTSEC-2026-0495), zbus to 5.19.1 (RUSTSEC-2026-0724), serde_json to
-  1.0.157 (RUSTSEC-2026-0649, -0650, -0659), p521 to 0.14.1 (RUSTSEC-2026-0662), rustix to 1.1.6
-  (RUSTSEC-2026-0486) and pageant to 0.2.5 (GHSA-662x-8wvj-2276).
+- Updated russh to 0.66.2 (RUSTSEC-2026-0495), zbus to 5.19.2 (RUSTSEC-2026-0724, -0740), zvariant
+  to 5.15.2 (RUSTSEC-2026-0741), serde_json to 1.0.157 (RUSTSEC-2026-0649, -0650, -0659), p521 to
+  0.14.1 (RUSTSEC-2026-0662), rustix to 1.1.6 (RUSTSEC-2026-0486) and pageant to 0.2.5
+  (GHSA-662x-8wvj-2276).
 - The updater checks signatures with ed25519-dalek 3, which drops the last copy of
   curve25519-dalek 4 (RUSTSEC-2026-0620).
 
